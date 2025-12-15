@@ -1,0 +1,29 @@
+<h2>Edit Report</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <input type="text" name="first_name" value="{{ report.first_name }}" required><br>
+    <input type="text" name="last_name" value="{{ report.last_name }}" required><br>
+    <input type="text" name="phone" value="{{ report.phone }}" required><br>
+    <input type="email" name="email" value="{{ report.email }}" required><br>
+    <input type="text" name="location" value="{{ report.location }}" required><br>
+
+    <select name="issue_type" required>
+        {% for value,label in report.ISSUE_TYPES %}
+        <option value="{{ value }}" {% if report.issue_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select><br>
+
+    <select name="priority" required>
+        {% for value,label in report.PRIORITY_LEVELS %}
+        <option value="{{ value }}" {% if report.priority == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select><br>
+
+    <textarea name="description">{{ report.description }}</textarea><br>
+
+    <input type="file" name="photo"><br><br>
+
+    <button type="submit">Update Report</button>
+</form>

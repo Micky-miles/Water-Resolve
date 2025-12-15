@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Water Issue - WaterResolve</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Water Droplets Background */
+        .droplet-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3a8a 0%, #0891b2 50%, #06b6d4 100%);
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .droplet {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(96, 165, 250, 0.4) 70%, transparent 100%);
+            border-radius: 50% 50% 50% 0;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(45deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        .droplet:nth-child(1) { left: 5%; width: 8px; height: 10px; animation-duration: 3s; animation-delay: 0s; }
+        .droplet:nth-child(2) { left: 12%; width: 12px; height: 15px; animation-duration: 4s; animation-delay: 0.5s; }
+        .droplet:nth-child(3) { left: 20%; width: 6px; height: 8px; animation-duration: 3.5s; animation-delay: 1s; }
+        .droplet:nth-child(4) { left: 28%; width: 10px; height: 13px; animation-duration: 4.5s; animation-delay: 0.2s; }
+        .droplet:nth-child(5) { left: 35%; width: 8px; height: 10px; animation-duration: 3.8s; animation-delay: 1.5s; }
+        .droplet:nth-child(6) { left: 42%; width: 14px; height: 17px; animation-duration: 4.2s; animation-delay: 0.8s; }
+        .droplet:nth-child(7) { left: 50%; width: 7px; height: 9px; animation-duration: 3.3s; animation-delay: 0.3s; }
+        .droplet:nth-child(8) { left: 58%; width: 11px; height: 14px; animation-duration: 4.7s; animation-delay: 1.2s; }
+        .droplet:nth-child(9) { left: 65%; width: 9px; height: 11px; animation-duration: 3.6s; animation-delay: 0.6s; }
+        .droplet:nth-child(10) { left: 72%; width: 13px; height: 16px; animation-duration: 4.3s; animation-delay: 1.8s; }
+        .droplet:nth-child(11) { left: 80%; width: 8px; height: 10px; animation-duration: 3.9s; animation-delay: 0.4s; }
+        .droplet:nth-child(12) { left: 88%; width: 10px; height: 12px; animation-duration: 4.1s; animation-delay: 1.4s; }
+        .droplet:nth-child(13) { left: 15%; width: 7px; height: 9px; animation-duration: 3.7s; animation-delay: 2s; }
+        .droplet:nth-child(14) { left: 45%; width: 12px; height: 15px; animation-duration: 4.4s; animation-delay: 0.9s; }
+        .droplet:nth-child(15) { left: 75%; width: 9px; height: 11px; animation-duration: 3.4s; animation-delay: 1.6s; }
+        .droplet:nth-child(16) { left: 10%; width: 11px; height: 13px; animation-duration: 4.6s; animation-delay: 0.7s; }
+        .droplet:nth-child(17) { left: 55%; width: 8px; height: 10px; animation-duration: 3.2s; animation-delay: 1.3s; }
+        .droplet:nth-child(18) { left: 85%; width: 10px; height: 12px; animation-duration: 4.8s; animation-delay: 0.1s; }
+        .droplet:nth-child(19) { left: 25%; width: 7px; height: 9px; animation-duration: 3.5s; animation-delay: 1.7s; }
+        .droplet:nth-child(20) { left: 70%; width: 12px; height: 15px; animation-duration: 4.0s; animation-delay: 1.1s; }
+
+        /* Navbar Styling */
+        .navbar {
+            background: rgba(30, 58, 138, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff !important;
+        }
+
+        .navbar-brand i {
+            color: #60a5fa;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin: 0 1rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #60a5fa !important;
+        }
+
+        /* Form Section */
+        .form-section {
+            padding: 8rem 0 5rem 0;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-header h1 {
+            color: #1e3a8a;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .section-divider {
+            border-top: 3px solid #0891b2;
+            width: 80px;
+            margin: 2rem auto;
+        }
+
+        .form-section-title {
+            color: #1e3a8a;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-section-title i {
+            color: #0891b2;
+            margin-right: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0891b2;
+            box-shadow: 0 0 0 0.2rem rgba(8, 145, 178, 0.25);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color: white;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            width: 100%;
+            margin-top: 2rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(8, 145, 178, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.6);
+        }
+
+        .info-card {
+            background: #f0f9ff;
+            border-left: 4px solid #0891b2;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .info-card i {
+            color: #0891b2;
+            margin-right: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #1e3a8a;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #93c5fd;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .form-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .btn-submit {
+                padding: 0.9rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Water Droplets Background -->
+    <div class="droplet-background">
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+        <div class="droplet"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-tint"></i> WaterResolve
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Report Form Section -->
+    <section class="form-section">
+        <div class="container">
+            <div class="form-container">
+                <!-- Form Header -->
+                <div class="form-header">
+                    <h1><i class="fas fa-exclamation-triangle"></i> Report Water Issue</h1>
+                    <p>Fill out the form below to report a water-related problem in your area</p>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Info Card -->
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Important:</strong> Please provide accurate information so our technicians can respond quickly to your location.
+                </div>
+
+              <!-- Report Form -->
+<form id="reportForm" method="POST" class="mb-4" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Personal Information Section -->
+    <div class="mb-5">
+        <h3 class="form-section-title">
+            <i class="fas fa-user"></i> Personal Information
+        </h3>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">First Name <span class="required">*</span></label>
+                <input type="text" class="form-control" name="first_name" placeholder="Enter your first name" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Last Name <span class="required">*</span></label>
+                <input type="text" class="form-control" name="last_name" placeholder="Enter your last name" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Phone Number <span class="required">*</span></label>
+                <input type="tel" class="form-control" name="phone" placeholder="+254 700 123 456" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email Address <span class="required">*</span></label>
+                <input type="email" class="form-control" name="email" placeholder="your.email@example.com" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Your Address/Location <span class="required">*</span></label>
+            <input type="text" class="form-control" name="location" placeholder="Enter your full address or nearest landmark" required>
+        </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Issue Details Section -->
+    <div class="mb-4">
+        <h3 class="form-section-title">
+            <i class="fas fa-clipboard-list"></i> Issue Details
+        </h3>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Type of Issue <span class="required">*</span></label>
+                <select class="form-select" name="issue_type" required>
+                    <option value="" selected disabled>Select issue type</option>
+                    <option value="water_leak">Water Leak</option>
+                    <option value="burst_pipe">Burst Pipe</option>
+                    <option value="no_water">No Water Supply</option>
+                    <option value="low_pressure">Low Water Pressure</option>
+                    <option value="contaminated_water">Contaminated/Dirty Water</option>
+                    <option value="sewage_issue">Sewage Issue</option>
+                    <option value="meter_problem">Water Meter Problem</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Priority Level <span class="required">*</span></label>
+                <select class="form-select" name="priority" required>
+                    <option value="" selected disabled>Select priority</option>
+                    <option value="emergency">🔴 Emergency (Immediate attention needed)</option>
+                    <option value="high">🟠 High (Within 24 hours)</option>
+                    <option value="medium">🟡 Medium (Within 2-3 days)</option>
+                    <option value="low">🟢 Low (Within a week)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Describe the Issue <span class="required">*</span></label>
+            <textarea class="form-control" name="description" placeholder="Please provide detailed information about the water issue you're experiencing..." required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Upload Photo (Optional)</label>
+            <input type="file" class="form-control" name="photo" accept="image/*">
+            <small class="text-muted">Accepted formats: JPG, PNG, JPEG (Max 5MB)</small>
+        </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-submit">
+        <i class="fas fa-paper-plane"></i> Submit Report
+    </button>
+</form>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 WaterResolve. All rights reserved.</p>
+            <p>Making water service management efficient and accessible for everyone.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
